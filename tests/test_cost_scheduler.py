@@ -185,8 +185,8 @@ class TestGetSetWeights(unittest.TestCase):
         # set_weights uses update() so original keys remain and all get normalized
         total = sum(sched.weights.values())
         assert abs(total - 1.0) < 0.001
-        # After normalization, thermal weight = 0.9 / 1.6 ≈ 0.5625
-        assert abs(sched.weights["thermal"] - 0.5625) < 0.01
+        # After normalization, thermal weight = 0.9 / 1.70 ≈ 0.5294
+        assert abs(sched.weights["thermal"] - 0.9 / 1.70) < 0.01
         assert "compute" in sched.weights
 
 

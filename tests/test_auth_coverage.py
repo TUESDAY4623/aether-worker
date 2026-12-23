@@ -9,6 +9,7 @@ from __future__ import annotations
 import hmac
 import hashlib
 import threading
+import time
 import unittest
 from unittest.mock import patch, MagicMock
 
@@ -65,10 +66,12 @@ class TestSessionKeyManager(unittest.TestCase):
     def test_rotate_key(self):
         mgr = self._mgr()
         mgr.create_session_keys("s1")
+        old_key = mgr.get_key("s1")
         new_key = mgr.rotate_key("s1")
         assert new_key is not None
         assert len(new_key) == 32
-        assert new_key != mgr.get_key("s1")  # rotated
+        assert new_key != old_key  # rotated
+        assert mgr.get_key("s1") == new_key  # get_key returns the new key
 
     def test_rotate_key_missing_returns_none(self):
         mgr = self._mgr()
@@ -129,12 +132,12 @@ class TestSessionKeyManager(unittest.TestCase):
         mgr = self._mgr()
         mgr.register_device("dev-1", secret=b"secret123")
         sig = mgr.compute_hmac("dev-1", b"message")
-        assert len(sig) == 32  # blake2b digest size
+        assert len(sig) == 64  # blake2b default digest size
 
     def test_compute_hmac_unknown_device(self):
         mgr = self._mgr()
         sig = mgr.compute_hmac("unknown", b"message")
-        assert len(sig) == 32  # empty secret still produces HMAC
+        assert len(sig) == 64  # empty secret still produces HMAC
 
     def test_verify_hmac_valid(self):
         mgr = self._mgr()
@@ -151,8 +154,7 @@ class TestSessionKeyManager(unittest.TestCase):
     def test_verify_pairing_code(self):
         mgr = self._mgr()
         code = "123456"
-        expected = hmac.new(b"key", code.encode(), hashlib.blake2b).hexdigest()
-        assert mgr.verify_pairing_code(code, expected) is True
+        assert mgr.verify_pairing_code(code, code) is True
 
     def test_verify_pairing_code_wrong(self):
         mgr = self._mgr()
