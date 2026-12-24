@@ -54,7 +54,9 @@ class WorkerRegistry:
         if existing:
             existing.last_seen = time.time()
             existing.available = True
-            if worker.capabilities.device_model:
+            if worker.display_name:
+                existing.display_name = worker.display_name
+            if worker.capabilities and (worker.capabilities.device_model or worker.capabilities.cpu_cores > 0 or worker.capabilities.total_ram_mb > 0):
                 existing.capabilities = worker.capabilities
             logger.debug("Updated worker %s", worker.device_id)
         else:

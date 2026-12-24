@@ -174,7 +174,9 @@ class TestGetSetWeights(unittest.TestCase):
     def test_set_weights_updates(self):
         sched = CostBasedScheduler()
         sched.set_weights({"compute": 0.5, "transfer": 0.5})
-        assert abs(sched.weights["compute"] - 0.5) < 0.01
+        # set_weights merges with defaults then normalizes:
+        # compute = 0.5 / 1.60 = 0.3125
+        assert abs(sched.weights["compute"] - 0.3125) < 0.01
         total = sum(sched.weights.values())
         assert abs(total - 1.0) < 0.001
 

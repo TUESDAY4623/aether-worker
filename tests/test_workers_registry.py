@@ -51,8 +51,8 @@ class TestWorkerDevice(unittest.TestCase):
 
 
 class TestWorkerRegistry(unittest.TestCase):
-    def _registry(self):
-        return WorkerRegistry(discovery_timeout_s=10)
+    def _registry(self, discovery_timeout_s: float = 30.0):
+        return WorkerRegistry(discovery_timeout_s=discovery_timeout_s)
 
     def test_register_new_worker(self):
         reg = self._registry()

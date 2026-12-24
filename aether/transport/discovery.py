@@ -49,8 +49,8 @@ class DiscoveryServer:
             self._sock.close()
 
     async def _listen_loop(self):
-        loop = asyncio.get_event_loop()
         while self._running:
+            loop = asyncio.get_running_loop()
             try:
                 data, addr = await loop.sock_recvfrom(self._sock, 4096)
                 if data.startswith(DISCOVERY_MAGIC):
@@ -63,6 +63,7 @@ class DiscoveryServer:
                     except (json.JSONDecodeError, KeyError):
                         pass
             except asyncio.CancelledError:
+                self._running = False
                 break
             except Exception:
                 pass
